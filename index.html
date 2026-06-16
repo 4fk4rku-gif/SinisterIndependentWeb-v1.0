@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SINISTER INDEPENDENT</title>
+<link href="https://fonts.googleapis.com/css2?family=MedievalSharp&family=Cinzel+Decorative:wght@700;900&family=UnifrakturMaguntia&family=Oswald:wght@700&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blood: #8B0000;
+    --crimson: #DC143C;
+    --bone: #F5F0E8;
+    --ash: #2A2A2A;
+    --shadow: #111111;
+    --gold: #C8A84B;
+    --smoke: #444444;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background: #000;
+    color: var(--bone);
+    font-family: 'Rajdhani', sans-serif;
+    overflow-x: hidden;
+    cursor: crosshair;
+  }
+
+  /* === ANIMATED BACKGROUND === */
+  #bg-canvas {
+    position: fixed;
+    top:0; left:0;
+    width:100%; height:100%;
+    z-index:0;
+    pointer-events:none;
+  }
+
+  .page { position:relative; z-index:1; }
+
+  /* === AUDIO PLAYER === */
+  #audio-bar {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    z-index: 9999;
+    background: linear-gradient(135deg, #0a0a0a, #1a0000);
+    border-top: 2px solid var(--blood);
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-shadow: 0 -4px 30px rgba(139,0,0,0.5);
+  }
+  #audio-bar .music-icon {
+    font-size:1.4rem;
+    animation: spin 4s linear infinite;
+    color: var(--crimson);
+  }
+  @keyframes spin { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+  #audio-bar .track-name {
+    flex:1;
+    font-family:'Oswald',sans-serif;
+    letter-spacing:2px;
+    font-size:.85rem;
+    color: var(--bone);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  #audio-bar button {
+    background: var(--blood);
+    border: 1px solid var(--crimson);
+    color: #fff;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-family:'Oswald',sans-serif;
+    font-size:.75rem;
+    letter-spacing:1px;
+    transition: all .2s;
+    border-radius:2px;
+  }
+  #audio-bar button:hover { background: var(--crimson); transform: scale(1.05); }
+  #audio-bar input[type=range] {
+    accent-color: var(--crimson);
+    width: 80px;
+  }
+
+  /* === THEME SWITCHER === */
+  #theme-switcher {
+    position: fixed;
+    top: 16px; right: 16px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .theme-btn {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.3);
+    cursor: pointer;
+    transition: transform .2s, border-color .2s;
+    display: flex; align-items:center; justify-content:center;
+    font-size:.9rem;
+  }
+  .theme-btn:hover { transform: scale(1.2); border-color: #fff; }
+  #t-dark { background: radial-gradient(circle, #1a0000, #000); }
+  #t-toxic { background: radial-gradient(circle, #003300, #000); }
+  #t-ghost { background: radial-gradient(circle, #1a1a3a, #000); }
+  #t-fire { background: radial-gradient(circle, #3a1500, #000); }
+
+  /* === HERO === */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 40px 20px 80px;
+    position: relative;
+  }
+
+  .hero-logo-wrap {
+    position: relative;
+    margin-bottom: 30px;
+    animation: floatImg 4s ease-in-out infinite;
+  }
+  @keyframes floatImg {
+    0%,100%{transform:translateY(0) rotate(-1deg)}
+    50%{transform:translateY(-14px) rotate(1deg)}
+  }
+  .hero-logo-wrap::before {
+    content:'';
+    position:absolute;
+    inset:-20px;
+    background: radial-gradient(circle, rgba(139,0,0,0.4), transparent 70%);
+    border-radius:50%;
+    animation: pulseRed 2s ease-in-out infinite;
+  }
+  @keyframes pulseRed {
+    0%,100%{opacity:.5;transform:scale(1)}
+    50%{opacity:1;transform:scale(1.08)}
+  }
+
+  .hero-logo {
+    width: min(520px, 90vw);
+    border-radius: 18px;
+    position: relative;
+    z-index:1;
+    filter: drop-shadow(0 0 30px rgba(220,20,60,0.7));
+    mask-image: radial-gradient(ellipse 85% 80% at 50% 50%, black 70%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 85% 80% at 50% 50%, black 70%, transparent 100%);
+  }
+
+  .hero-title {
+    font-family: 'UnifrakturMaguntia', cursive;
+    font-size: clamp(3rem, 10vw, 7rem);
+    color: var(--crimson);
+    text-shadow:
+      0 0 20px rgba(220,20,60,0.9),
+      0 0 60px rgba(220,20,60,0.5),
+      3px 3px 0 #000,
+      -2px -2px 0 #000;
+    letter-spacing: 4px;
+    line-height: 1.1;
+    animation: titleFlicker 5s infinite;
+  }
+  @keyframes titleFlicker {
+    0%,100%{opacity:1}
+    92%{opacity:1}
+    93%{opacity:.7}
+    94%{opacity:1}
+    96%{opacity:.6}
+    97%{opacity:1}
+  }
+
+  .hero-sub {
+    font-family: 'Oswald', sans-serif;
+    font-size: clamp(1rem, 3vw, 1.5rem);
+    color: var(--gold);
+    letter-spacing: 6px;
+    text-transform: uppercase;
+    margin-top: 8px;
+    text-shadow: 0 0 10px rgba(200,168,75,0.8);
+  }
+
+  .hero-tagline {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: clamp(.9rem, 2.5vw, 1.2rem);
+    color: #ccc;
+    letter-spacing: 3px;
+    margin-top: 14px;
+    font-style: italic;
+    border-top: 1px solid var(--blood);
+    border-bottom: 1px solid var(--blood);
+    padding: 10px 30px;
+    position: relative;
+  }
+
+  .hero-tagline::before, .hero-tagline::after {
+    content: '☠';
+    color: var(--blood);
+    margin: 0 12px;
+  }
+
+  .divider {
+    width: 80%;
+    max-width: 600px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--blood), var(--crimson), var(--blood), transparent);
+    margin: 30px auto;
+    position: relative;
+  }
+  .divider::before {
+    content:'💀';
+    position:absolute;
+    top:50%; left:50%;
+    transform:translate(-50%,-50%);
+    font-size:1.2rem;
+    background:#000;
+    padding:0 8px;
+  }
+
+  /* === INFO CARDS === */
+  .info-section {
+    padding: 60px 20px;
+    text-align: center;
+  }
+  .info-cards {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 20px;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  .info-card {
+    background: linear-gradient(135deg, #1a0000 0%, #0d0d0d 100%);
+    border: 1px solid var(--blood);
+    border-radius: 8px;
+    padding: 28px 36px;
+    flex: 1;
+    min-width: 200px;
+    max-width: 260px;
+    position: relative;
+    overflow:hidden;
+    transition: transform .3s, box-shadow .3s;
+  }
+  .info-card::before {
+    content:'';
+    position:absolute;
+    top:0; left:0; right:0;
+    height:3px;
+    background: linear-gradient(90deg, var(--blood), var(--crimson));
+  }
+  .info-card:hover {
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: 0 20px 50px rgba(139,0,0,0.5);
+  }
+  .info-card .ic-icon { font-size: 2rem; margin-bottom:10px; }
+  .info-card .ic-label {
+    font-family:'Oswald',sans-serif;
+    font-size:.7rem;
+    letter-spacing:3px;
+    color:var(--blood);
+    text-transform:uppercase;
+    margin-bottom:6px;
+  }
+  .info-card .ic-value {
+    font-family:'UnifrakturMaguntia',cursive;
+    font-size:1.5rem;
+    color:var(--bone);
+    text-shadow: 0 0 10px rgba(220,20,60,0.5);
+  }
+
+  /* === SCHOOL BADGE === */
+  .school-section {
+    text-align:center;
+    padding: 40px 20px;
+  }
+  .school-badge {
+    display:inline-block;
+    background: linear-gradient(135deg, #0a0a0a, #1a0a00);
+    border: 2px solid var(--gold);
+    border-radius: 12px;
+    padding: 24px 48px;
+    position:relative;
+  }
+  .school-badge::before, .school-badge::after {
+    content:'✦';
+    color:var(--gold);
+    position:absolute;
+    top:50%; font-size:1.2rem;
+  }
+  .school-badge::before { left:12px; transform:translateY(-50%); }
+  .school-badge::after  { right:12px; transform:translateY(-50%); }
+  .school-name {
+    font-family:'Cinzel Decorative', serif;
+    font-size:clamp(.9rem,3vw,1.3rem);
+    color:var(--gold);
+    letter-spacing:3px;
+    text-shadow: 0 0 15px rgba(200,168,75,0.6);
+  }
+
+  /* === TIKTOK SECTION === */
+  .tiktok-section {
+    padding: 60px 20px 100px;
+    text-align:center;
+  }
+  .section-title {
+    font-family:'UnifrakturMaguntia',cursive;
+    font-size:clamp(2rem,6vw,3.5rem);
+    color:var(--crimson);
+    text-shadow: 0 0 20px rgba(220,20,60,0.7);
+    margin-bottom:10px;
+  }
+  .section-eyebrow {
+    font-family:'Oswald',sans-serif;
+    font-size:.75rem;
+    letter-spacing:5px;
+    color:var(--smoke);
+    text-transform:uppercase;
+    margin-bottom:40px;
+  }
+
+  .tiktok-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 16px;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  .tiktok-card {
+    background: linear-gradient(145deg, #0f0f0f, #1a0000);
+    border: 1px solid #330000;
+    border-radius: 10px;
+    padding: 20px 12px;
+    text-decoration: none;
+    color: inherit;
+    transition: all .3s cubic-bezier(.25,.8,.25,1);
+    position:relative;
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:10px;
+  }
+  .tiktok-card::before {
+    content:'';
+    position:absolute;
+    inset:0;
+    background: linear-gradient(135deg, rgba(220,20,60,0.05), transparent);
+    opacity:0;
+    transition:opacity .3s;
+  }
+  .tiktok-card:hover::before { opacity:1; }
+  .tiktok-card:hover {
+    border-color: var(--crimson);
+    transform: translateY(-6px) scale(1.04);
+    box-shadow: 0 15px 40px rgba(220,20,60,0.4), 0 0 0 1px rgba(220,20,60,0.2);
+  }
+  .tiktok-avatar {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--blood), #3a0000);
+    border: 2px solid var(--blood);
+    display:flex; align-items:center; justify-content:center;
+    font-size:1.6rem;
+    transition: border-color .3s;
+  }
+  .tiktok-card:hover .tiktok-avatar { border-color: var(--crimson); }
+  .member-name {
+    font-family:'Oswald',sans-serif;
+    font-size:.9rem;
+    letter-spacing:2px;
+    color: var(--bone);
+    text-transform:uppercase;
+  }
+  .tiktok-handle {
+    font-family:'Rajdhani',sans-serif;
+    font-size:.75rem;
+    color: var(--blood);
+    letter-spacing:1px;
+    transition: color .3s;
+  }
+  .tiktok-card:hover .tiktok-handle { color: var(--crimson); }
+  .tiktok-badge {
+    background: var(--blood);
+    color: #fff;
+    font-size:.6rem;
+    padding: 2px 8px;
+    border-radius:10px;
+    font-family:'Oswald',sans-serif;
+    letter-spacing:1px;
+  }
+
+  /* === MINIGAMES === */
+  .games-section {
+    padding: 60px 20px;
+    text-align:center;
+  }
+  .games-grid {
+    display:flex;
+    flex-wrap:wrap;
+    gap:20px;
+    justify-content:center;
+    max-width:900px;
+    margin:30px auto 0;
+  }
+  .game-card {
+    background: linear-gradient(135deg, #0d0d0d, #1a0000);
+    border: 1px solid var(--blood);
+    border-radius:12px;
+    padding:30px 24px;
+    width: min(380px, 90vw);
+    cursor:pointer;
+    transition: all .3s;
+    position:relative;
+  }
+  .game-card:hover {
+    border-color:var(--crimson);
+    box-shadow: 0 0 30px rgba(220,20,60,0.4);
+    transform:translateY(-4px);
+  }
+  .game-title {
+    font-family:'Oswald',sans-serif;
+    font-size:1.1rem;
+    letter-spacing:3px;
+    color:var(--crimson);
+    margin-bottom:10px;
+  }
+  .game-desc {
+    font-size:.85rem;
+    color:#888;
+    margin-bottom:16px;
+  }
+  .game-btn {
+    background: var(--blood);
+    border: none;
+    color:#fff;
+    padding:10px 24px;
+    font-family:'Oswald',sans-serif;
+    font-size:.85rem;
+    letter-spacing:2px;
+    cursor:pointer;
+    border-radius:4px;
+    transition: all .2s;
+  }
+  .game-btn:hover { background:var(--crimson); transform:scale(1.05); }
+
+  /* === GAME MODALS === */
+  .modal-overlay {
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.92);
+    z-index:9000;
+    align-items:center;
+    justify-content:center;
+  }
+  .modal-overlay.open { display:flex; }
+  .modal-box {
+    background: linear-gradient(145deg, #111, #1a0000);
+    border: 2px solid var(--blood);
+    border-radius:12px;
+    padding:30px;
+    width: min(420px, 92vw);
+    max-height:90vh;
+    overflow-y:auto;
+    position:relative;
+    box-shadow: 0 0 60px rgba(139,0,0,0.6);
+  }
+  .modal-close {
+    position:absolute;
+    top:12px; right:16px;
+    background:none;
+    border:none;
+    color:var(--crimson);
+    font-size:1.5rem;
+    cursor:pointer;
+  }
+  .modal-title {
+    font-family:'UnifrakturMaguntia',cursive;
+    font-size:1.8rem;
+    color:var(--crimson);
+    text-align:center;
+    margin-bottom:20px;
+  }
+
+  /* SKULL CLICKER */
+  #skull-score, #bomb-score {
+    font-family:'Oswald',sans-serif;
+    font-size:1.2rem;
+    color:var(--gold);
+    text-align:center;
+    margin-bottom:16px;
+    letter-spacing:3px;
+  }
+  #skull-btn {
+    display:block;
+    margin:0 auto 16px;
+    font-size:4rem;
+    background:none;
+    border:none;
+    cursor:pointer;
+    transition:transform .1s;
+    filter:drop-shadow(0 0 10px rgba(220,20,60,0.8));
+  }
+  #skull-btn:active { transform:scale(.85); }
+  #skull-power {
+    display:block;
+    width:100%;
+    height:10px;
+    background:#222;
+    border-radius:5px;
+    overflow:hidden;
+    margin-bottom:10px;
+  }
+  #skull-power-fill {
+    height:100%;
+    width:0%;
+    background: linear-gradient(90deg, var(--blood), var(--crimson));
+    transition:width .2s;
+  }
+  #skull-multiplier {
+    text-align:center;
+    font-family:'Oswald',sans-serif;
+    font-size:.8rem;
+    color:var(--blood);
+    letter-spacing:2px;
+    margin-bottom:10px;
+  }
+
+  /* WORD GUESS */
+  #word-display {
+    font-family:'Oswald',sans-serif;
+    font-size:2rem;
+    letter-spacing:12px;
+    text-align:center;
+    color:var(--bone);
+    margin-bottom:16px;
+    min-height:3rem;
+  }
+  #word-hint {
+    font-size:.8rem;
+    color:#888;
+    text-align:center;
+    margin-bottom:12px;
+  }
+  .letter-btns {
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    justify-content:center;
+    margin-bottom:14px;
+  }
+  .letter-btn {
+    width:34px; height:34px;
+    background:#1a0000;
+    border:1px solid #440000;
+    color:var(--bone);
+    font-family:'Oswald',sans-serif;
+    font-size:.85rem;
+    cursor:pointer;
+    border-radius:4px;
+    transition:all .15s;
+  }
+  .letter-btn:hover:not(:disabled) { background:var(--blood); border-color:var(--crimson); }
+  .letter-btn:disabled { opacity:.3; cursor:not-allowed; }
+  #word-lives {
+    text-align:center;
+    font-size:1.4rem;
+    letter-spacing:4px;
+    margin-bottom:10px;
+  }
+  #word-msg {
+    text-align:center;
+    font-family:'Oswald',sans-serif;
+    letter-spacing:2px;
+    font-size:.9rem;
+    min-height:1.5rem;
+  }
+
+  /* REACTION GAME */
+  #reaction-box {
+    width:100%;
+    height:160px;
+    border-radius:10px;
+    background:#111;
+    border:2px solid #330000;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:'Oswald',sans-serif;
+    font-size:1.1rem;
+    letter-spacing:3px;
+    cursor:pointer;
+    transition:background .15s;
+    margin-bottom:14px;
+    user-select:none;
+  }
+  #reaction-stats {
+    font-family:'Oswald',sans-serif;
+    text-align:center;
+    color:var(--gold);
+    letter-spacing:2px;
+    font-size:.9rem;
+  }
+
+  /* === SCROLL ANIMATIONS === */
+  .reveal {
+    opacity:0;
+    transform:translateY(40px);
+    transition:opacity .7s ease, transform .7s ease;
+  }
+  .reveal.visible {
+    opacity:1;
+    transform:translateY(0);
+  }
+
+  /* === PARTICLES / FLOATING SKULLS === */
+  .float-skull {
+    position:fixed;
+    font-size:1rem;
+    opacity:.15;
+    pointer-events:none;
+    animation: floatUp linear infinite;
+    z-index:0;
+  }
+  @keyframes floatUp {
+    from { transform:translateY(110vh) rotate(0deg); opacity:.15; }
+    to   { transform:translateY(-10vh) rotate(360deg); opacity:0; }
+  }
+
+  /* === SCROLLBAR === */
+  ::-webkit-scrollbar { width:6px; }
+  ::-webkit-scrollbar-track { background:#0a0000; }
+  ::-webkit-scrollbar-thumb { background:var(--blood); border-radius:3px; }
+
+  /* === THEME OVERRIDES === */
+  body.theme-toxic { --crimson:#00ff88; --blood:#007744; --gold:#aaff00; }
+  body.theme-ghost  { --crimson:#8888ff; --blood:#334; --gold:#aaf; }
+  body.theme-fire   { --crimson:#ff6600; --blood:#aa3300; --gold:#ffcc00; }
+
+  /* BLOOD DRIP DIVIDER */
+  .drip-bar {
+    width:100%;
+    height:30px;
+    background: linear-gradient(180deg, var(--blood) 0%, transparent 100%);
+    clip-path: polygon(0 0, 5% 100%, 10% 0, 15% 80%, 20% 0, 25% 100%, 30% 0, 35% 60%, 40% 0, 45% 90%, 50% 0, 55% 70%, 60% 0, 65% 100%, 70% 0, 75% 80%, 80% 0, 85% 60%, 90% 0, 95% 90%, 100% 0);
+    margin: 10px 0;
+    opacity:.6;
+  }
+
+  /* lightning flash */
+  #lightning {
+    position:fixed;
+    inset:0;
+    background:rgba(255,255,255,0.03);
+    pointer-events:none;
+    z-index:2;
+    opacity:0;
+  }
+</style>
+</head>
+<body id="body" class="theme-dark">
+
+<!-- Background Canvas -->
+<canvas id="bg-canvas"></canvas>
+<div id="lightning"></div>
+
+<!-- Floating skulls -->
+<div id="skulls-container"></div>
+
+<!-- Theme Switcher -->
+<div id="theme-switcher">
+  <div class="theme-btn" id="t-dark" onclick="setTheme('dark')" title="Dark Blood">🩸</div>
+  <div class="theme-btn" id="t-toxic" onclick="setTheme('toxic')" title="Toxic">☢️</div>
+  <div class="theme-btn" id="t-ghost" onclick="setTheme('ghost')" title="Ghost">👻</div>
+  <div class="theme-btn" id="t-fire" onclick="setTheme('fire')" title="Fire">🔥</div>
+</div>
+
+<!-- Audio Bar -->
+<div id="audio-bar">
+  <span class="music-icon">♪</span>
+  <span class="track-name" id="track-name">♦ SINISTER INDEPENDENT — Anthem ♦</span>
+  <button onclick="togglePlay()">▶ / ⏸</button>
+  <input type="range" id="vol-slider" min="0" max="1" step="0.05" value="0.4" oninput="setVol(this.value)" title="Volume">
+  <span style="font-size:.75rem;color:#666;letter-spacing:1px;">VOL</span>
+</div>
+
+<div class="page">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-logo-wrap reveal">
+      <img src="Proyek Baru 32 [E0E5E95].png" alt="Sinister Independent" class="hero-logo">
+    </div>
+
+    <h1 class="hero-title reveal">Sinister<br>Independent</h1>
+    <p class="hero-sub reveal">☠ East Jakarta ☠</p>
+    <p class="hero-tagline reveal">Always together until finally separated</p>
+  </section>
+
+  <div class="drip-bar"></div>
+
+  <!-- INFO CARDS -->
+  <section class="info-section">
+    <div class="info-cards">
+      <div class="info-card reveal">
+        <div class="ic-icon">📅</div>
+        <div class="ic-label">Established</div>
+        <div class="ic-value">Santiago<br>2021</div>
+      </div>
+      <div class="info-card reveal">
+        <div class="ic-icon">📍</div>
+        <div class="ic-label">Territory</div>
+        <div class="ic-value">In East<br>Jakarta</div>
+      </div>
+      <div class="info-card reveal">
+        <div class="ic-icon">⚔️</div>
+        <div class="ic-label">Motto</div>
+        <div class="ic-value" style="font-size:1.1rem;">Always Together<br>Until Finally<br>Separated</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- SCHOOL BADGE -->
+  <section class="school-section reveal">
+    <div class="school-badge">
+      <div class="school-name">SDN PENGGILINGAN 05 SCHOOL</div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- TIKTOK SECTION -->
+  <section class="tiktok-section">
+    <p class="section-eyebrow reveal">— Social Media —</p>
+    <h2 class="section-title reveal">TikTok Account</h2>
+
+    <div class="tiktok-grid">
+
+      <a class="tiktok-card reveal" href="https://www.tiktok.com/@biwwzzzz_1" target="_blank" rel="noopener">
+        <div class="tiktok-avatar">💀</div>
+        <div class="member-name">Alby</div>
+        <div class="tiktok-handle">@biwwzzzz_1</div>
+        <div class="tiktok-badge">TikTok</div>
+      </a>
+
+      <a class="tiktok-card reveal" href="https://www.tiktok.com/@wleee.05" target="_blank" rel="noopener">
+        <div class="tiktok-avatar">🔪</div>
+        <div class="member-name">Afham</div>
+        <div class="tiktok-handle">@wleee.05</div>
+        <div class="tiktok-badge">TikTok</div>
+      </a>
+
+      <a class="tiktok-card reveal" href="https://www.tiktok.com/@k1ting___boyss4" target="_blank" rel="noopener">
+        <div class="tiktok-avatar">⚔️</div>
+        <div class="member-name">Aisy</div>
+        <div class="tiktok-handle">@k1ting___boyss4</div>
+        <div class="tiktok-badge">TikTok</div>
+      </a>
+
+      <a class="tiktok-card reveal" href="https://www.tiktok.com/@umspidermine" target="_blank" rel="noopener">
+        <div class="tiktok-avatar">🕷️</div>
+        <div class="member-name">Sakha</div>
+        <div class="tiktok-handle">@umspidermine</div>
+        <div class="tiktok-badge">TikTok</div>
+      </a>
+
+      <a class="tiktok-card reveal" href="https://www.tiktok.com/@ppwall_" target="_blank" rel="noopener">
+        <div class="tiktok-avatar">🐺</div>
+        <div class="member-name">Nopal</div>
+        <div class="tiktok-handle">@ppwall_</div>
+        <div class="tiktok-badge">TikTok</div>
+      </a>
+
+      <a class="tiktok-card reveal" href="https://www.tiktok.com/@abizzzbieberrr2" target="_blank" rel="noopener">
+        <div class="tiktok-avatar">🗡️</div>
+        <div class="member-name">Abizar</div>
+        <div class="tiktok-handle">@abizzzbieberrr2</div>
+        <div class="tiktok-badge">TikTok</div>
+      </a>
+
+      <a class="tiktok-card reveal" href="https://www.tiktok.com/@fss.raa" target="_blank" rel="noopener">
+        <div class="tiktok-avatar">🔥</div>
+        <div class="member-name">Afdal</div>
+        <div class="tiktok-handle">@fss.raa</div>
+        <div class="tiktok-badge">TikTok</div>
+      </a>
+
+      <a class="tiktok-card reveal" href="https://www.tiktok.com/@agadagams" target="_blank" rel="noopener">
+        <div class="tiktok-avatar">👑</div>
+        <div class="member-name">Adam</div>
+        <div class="tiktok-handle">@agadagams</div>
+        <div class="tiktok-badge">TikTok</div>
+      </a>
+
+      <a class="tiktok-card reveal" href="https://www.tiktok.com/@inay.abiya" target="_blank" rel="noopener">
+        <div class="tiktok-avatar">🌑</div>
+        <div class="member-name">Krisnadi</div>
+        <div class="tiktok-handle">@inay.abiya</div>
+        <div class="tiktok-badge">TikTok</div>
+      </a>
+
+      <a class="tiktok-card reveal" href="https://www.tiktok.com/@tristan.solgan" target="_blank" rel="noopener">
+        <div class="tiktok-avatar">⭐</div>
+        <div class="member-name">Tristan</div>
+        <div class="tiktok-handle">@tristan.solgan</div>
+        <div class="tiktok-badge">TikTok</div>
+      </a>
+
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- MINIGAMES -->
+  <section class="games-section">
+    <p class="section-eyebrow reveal">— Entertainment —</p>
+    <h2 class="section-title reveal">Mini Games</h2>
+    <div class="games-grid">
+      <div class="game-card reveal">
+        <div class="game-title">☠ SKULL CLICKER</div>
+        <div class="game-desc">Klik tengkorak sebanyak mungkin! Kumpulkan jiwa sebelum waktu habis.</div>
+        <button class="game-btn" onclick="openGame('skull')">MAIN SEKARANG</button>
+      </div>
+      <div class="game-card reveal">
+        <div class="game-title">🔤 WORD HUNTER</div>
+        <div class="game-desc">Tebak kata sebelum nyawamu habis. Tema: dunia Sinister!</div>
+        <button class="game-btn" onclick="openGame('word')">MAIN SEKARANG</button>
+      </div>
+      <div class="game-card reveal">
+        <div class="game-title">⚡ REACTION STRIKE</div>
+        <div class="game-desc">Uji kecepatan refleksmu. Klik saat layar berubah merah!</div>
+        <button class="game-btn" onclick="openGame('reaction')">MAIN SEKARANG</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- === SKULL CLICKER MODAL === -->
+<div class="modal-overlay" id="modal-skull">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeGame('skull')">✕</button>
+    <div class="modal-title">☠ Skull Clicker</div>
+    <div id="skull-score">JIWA: 0 &nbsp;|&nbsp; WAKTU: 30s</div>
+    <div id="skull-multiplier">MULTIPLIER: x1</div>
+    <span id="skull-power"><span id="skull-power-fill"></span></span>
+    <button id="skull-btn" onclick="clickSkull()">💀</button>
+    <button class="game-btn" style="width:100%;margin-top:8px;" onclick="startSkull()">▶ MULAI</button>
+    <div id="skull-msg" style="text-align:center;font-family:'Oswald',sans-serif;letter-spacing:2px;font-size:.85rem;margin-top:10px;"></div>
+  </div>
+</div>
+
+<!-- === WORD GAME MODAL === -->
+<div class="modal-overlay" id="modal-word">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeGame('word')">✕</button>
+    <div class="modal-title">🔤 Word Hunter</div>
+    <div id="word-lives">❤️❤️❤️❤️❤️</div>
+    <div id="word-hint"></div>
+    <div id="word-display">_ _ _ _ _</div>
+    <div class="letter-btns" id="letter-btns"></div>
+    <div id="word-msg"></div>
+    <button class="game-btn" style="width:100%;margin-top:14px;" onclick="startWord()">▶ MULAI / ULANG</button>
+  </div>
+</div>
+
+<!-- === REACTION MODAL === -->
+<div class="modal-overlay" id="modal-reaction">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeGame('reaction')">✕</button>
+    <div class="modal-title">⚡ Reaction Strike</div>
+    <div id="reaction-box" onclick="reactionClick()">KLIK UNTUK MULAI</div>
+    <div id="reaction-stats">Best: -- ms &nbsp;|&nbsp; Last: -- ms</div>
+    <div id="reaction-msg" style="text-align:center;font-family:'Oswald',sans-serif;letter-spacing:2px;font-size:.85rem;color:var(--gold);margin-top:10px;"></div>
+  </div>
+</div>
+
+<audio id="bg-audio" loop>
+  <source src="https://www.soundjay.com/misc/sounds/bell-ringing-05.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+// ============ BACKGROUND CANVAS ============
+const canvas = document.getElementById('bg-canvas');
+const ctx = canvas.getContext('2d');
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+const particles = [];
+for (let i = 0; i < 80; i++) {
+  particles.push({
+    x: Math.random() * window.innerWidth,
+    y: Math.random() * window.innerHeight,
+    r: Math.random() * 1.5 + .3,
+    vx: (Math.random() - .5) * .4,
+    vy: (Math.random() - .5) * .4,
+    alpha: Math.random() * .5 + .1,
+    color: Math.random() > .7 ? '#8B0000' : '#DC143C'
+  });
+}
+
+function drawBg() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  // subtle grid
+  ctx.strokeStyle = 'rgba(100,0,0,0.06)';
+  ctx.lineWidth = 1;
+  for (let x = 0; x < canvas.width; x += 60) {
+    ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,canvas.height); ctx.stroke();
+  }
+  for (let y = 0; y < canvas.height; y += 60) {
+    ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(canvas.width,y); ctx.stroke();
+  }
+
+  particles.forEach(p => {
+    p.x += p.vx; p.y += p.vy;
+    if (p.x < 0) p.x = canvas.width;
+    if (p.x > canvas.width) p.x = 0;
+    if (p.y < 0) p.y = canvas.height;
+    if (p.y > canvas.height) p.y = 0;
+
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+    ctx.fillStyle = p.color;
+    ctx.globalAlpha = p.alpha;
+    ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+  requestAnimationFrame(drawBg);
+}
+drawBg();
+
+// ============ FLOATING SKULLS ============
+const skullEmojis = ['💀','☠️','🔪','⚔️'];
+function spawnSkull() {
+  const el = document.createElement('div');
+  el.className = 'float-skull';
+  el.textContent = skullEmojis[Math.floor(Math.random() * skullEmojis.length)];
+  el.style.left = Math.random() * 100 + 'vw';
+  el.style.fontSize = (Math.random() * 1.2 + .5) + 'rem';
+  const dur = Math.random() * 12 + 10;
+  el.style.animationDuration = dur + 's';
+  el.style.animationDelay = Math.random() * -dur + 's';
+  document.getElementById('skulls-container').appendChild(el);
+  setTimeout(() => el.remove(), (dur + 2) * 1000);
+}
+setInterval(spawnSkull, 1800);
+for (let i = 0; i < 6; i++) spawnSkull();
+
+// ============ LIGHTNING ============
+function lightning() {
+  const el = document.getElementById('lightning');
+  el.style.opacity = .15;
+  setTimeout(() => el.style.opacity = 0, 80);
+}
+setInterval(lightning, Math.random() * 8000 + 6000);
+
+// ============ SCROLL REVEAL ============
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: .15 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// ============ THEME ============
+function setTheme(t) {
+  document.body.className = 'theme-' + t;
+}
+
+// ============ AUDIO ============
+const audio = document.getElementById('bg-audio');
+let playing = false;
+function togglePlay() {
+  if (!audio.src || audio.error) {
+    // Generate tone via Web Audio API since no file
+    if (!window._audioCtx) {
+      window._audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = _audioCtx.createOscillator();
+      const gain = _audioCtx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.value = 55;
+      gain.gain.value = 0.04;
+      osc.connect(gain);
+      gain.connect(_audioCtx.destination);
+      osc.start();
+      window._gain = gain;
+      playing = true;
+      document.getElementById('track-name').textContent = '♦ SINISTER INDEPENDENT — Dark Anthem ♦';
+    } else {
+      playing = !playing;
+      window._gain.gain.value = playing ? 0.04 : 0;
+    }
+    return;
+  }
+  if (playing) { audio.pause(); playing = false; }
+  else { audio.play(); playing = true; }
+}
+function setVol(v) {
+  audio.volume = v;
+  if (window._gain) window._gain.gain.value = playing ? v * 0.1 : 0;
+}
+
+// ============ GAME MODALS ============
+function openGame(g) { document.getElementById('modal-'+g).classList.add('open'); }
+function closeGame(g) { document.getElementById('modal-'+g).classList.remove('open'); }
+
+// ============ SKULL CLICKER ============
+let skullCount = 0, skullTimer = 0, skullInterval = null, skullPower = 0, skullMult = 1;
+function startSkull() {
+  skullCount = 0; skullTimer = 30; skullPower = 0; skullMult = 1;
+  document.getElementById('skull-msg').textContent = '';
+  clearInterval(skullInterval);
+  skullInterval = setInterval(() => {
+    skullTimer--;
+    updateSkullUI();
+    if (skullTimer <= 0) {
+      clearInterval(skullInterval);
+      document.getElementById('skull-msg').textContent = '🔥 GAME OVER! Total Jiwa: ' + skullCount;
+    }
+  }, 1000);
+  updateSkullUI();
+}
+function clickSkull() {
+  if (skullTimer <= 0) return;
+  skullCount += skullMult;
+  skullPower = Math.min(100, skullPower + 10);
+  if (skullPower >= 100) { skullMult = Math.min(10, skullMult + 1); skullPower = 0; }
+  document.getElementById('skull-btn').style.filter = 'drop-shadow(0 0 20px red) brightness(1.5)';
+  setTimeout(() => document.getElementById('skull-btn').style.filter = 'drop-shadow(0 0 10px rgba(220,20,60,0.8))', 100);
+  updateSkullUI();
+}
+function updateSkullUI() {
+  document.getElementById('skull-score').textContent = `JIWA: ${skullCount} | WAKTU: ${skullTimer}s`;
+  document.getElementById('skull-power-fill').style.width = skullPower + '%';
+  document.getElementById('skull-multiplier').textContent = `MULTIPLIER: x${skullMult}`;
+}
+
+// ============ WORD GAME ============
+const wordList = [
+  {word:'SINISTER',hint:'Nama grup kita'},
+  {word:'JAKARTA',hint:'Kota kita'},
+  {word:'GANGSTER',hint:'Gaya hidup'},
+  {word:'TOGETHER',hint:'Selalu bersama'},
+  {word:'SCHOOL',hint:'Tempat kita bertemu'},
+  {word:'SKULL',hint:'Simbol kami'},
+  {word:'EAST',hint:'Arah Jakarta kita'},
+  {word:'INDEPENDENT',hint:'Kata kedua nama grup'},
+];
+let wCurrent = '', wGuessed = [], wLives = 5;
+function startWord() {
+  const pick = wordList[Math.floor(Math.random()*wordList.length)];
+  wCurrent = pick.word; wGuessed = []; wLives = 5;
+  document.getElementById('word-hint').textContent = '💡 Hint: ' + pick.hint;
+  document.getElementById('word-msg').textContent = '';
+  document.getElementById('word-msg').style.color = '';
+  renderWord(); renderLetters(); renderLives();
+}
+function renderWord() {
+  document.getElementById('word-display').textContent =
+    wCurrent.split('').map(c => wGuessed.includes(c) ? c : '_').join(' ');
+}
+function renderLetters() {
+  const cont = document.getElementById('letter-btns');
+  cont.innerHTML = '';
+  'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(l => {
+    const b = document.createElement('button');
+    b.className = 'letter-btn';
+    b.textContent = l;
+    if (wGuessed.includes(l)) b.disabled = true;
+    b.onclick = () => guessLetter(l);
+    cont.appendChild(b);
+  });
+}
+function renderLives() {
+  document.getElementById('word-lives').textContent = '❤️'.repeat(wLives) + '🖤'.repeat(5-wLives);
+}
+function guessLetter(l) {
+  if (!wCurrent) return;
+  wGuessed.push(l);
+  if (!wCurrent.includes(l)) wLives--;
+  renderWord(); renderLetters(); renderLives();
+  const display = wCurrent.split('').every(c => wGuessed.includes(c));
+  const msg = document.getElementById('word-msg');
+  if (display) { msg.textContent = '🎉 BENAR! Kata: ' + wCurrent; msg.style.color='#00ff88'; }
+  else if (wLives <= 0) { msg.textContent = '💀 MATI! Kata: ' + wCurrent; msg.style.color='var(--crimson)'; }
+}
+
+// ============ REACTION GAME ============
+let rState = 'idle', rStart = 0, rBest = null, rTimeout = null;
+const rBox = document.getElementById('reaction-box');
+function reactionClick() {
+  if (rState === 'idle') {
+    rState = 'wait';
+    rBox.style.background = '#1a0000';
+    rBox.textContent = 'Tunggu...';
+    document.getElementById('reaction-msg').textContent = '';
+    const delay = Math.random() * 3000 + 1500;
+    rTimeout = setTimeout(() => {
+      rState = 'go';
+      rBox.style.background = 'var(--blood)';
+      rBox.textContent = '⚡ KLIK SEKARANG!';
+      rStart = Date.now();
+    }, delay);
+  } else if (rState === 'wait') {
+    clearTimeout(rTimeout);
+    rState = 'idle';
+    rBox.style.background = '#111';
+    rBox.textContent = 'Terlalu cepat! Klik lagi untuk mulai';
+    document.getElementById('reaction-msg').textContent = '⚠️ Sabar dulu bro!';
+  } else if (rState === 'go') {
+    const ms = Date.now() - rStart;
+    rState = 'idle';
+    rBox.style.background = '#111';
+    rBox.textContent = 'KLIK UNTUK MULAI';
+    if (!rBest || ms < rBest) rBest = ms;
+    document.getElementById('reaction-stats').textContent = `Best: ${rBest}ms | Last: ${ms}ms`;
+    const grade = ms < 200 ? '🔥 KILLER INSTINCT!' : ms < 350 ? '⚡ Cepet juga!' : ms < 500 ? '👍 Lumayan' : '😴 Lemot bro...';
+    document.getElementById('reaction-msg').textContent = grade;
+  }
+}
+
+// Init letter buttons
+renderLetters();
+</script>
+</body>
+</html>
